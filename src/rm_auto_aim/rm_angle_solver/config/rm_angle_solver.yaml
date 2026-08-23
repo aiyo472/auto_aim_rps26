@@ -1,0 +1,38 @@
+/rm_angle_solver:
+  ros__parameters:
+    debug: false
+    #x,y,z坐标偏移量(世界至枪管),单位m
+    x_offset: 0.
+    y_offset: 0.
+    z_offset: 0.
+    #yaw,pitch角度偏移量,单位度
+    yaw_offset: 1.2
+    pitch_offset: -0.4
+    #重力加速度
+    g: 9.781
+    #常量，和弹丸有关
+    #大弹丸k = 0.00556，发光大弹丸k = 0.00530，小弹丸k = 0.01903
+    k: 0.01903
+    #除去飞行时间，latency的延时时间
+    delay_time: -0.025
+    # 是否跟随装甲板中心
+    track_center : false
+    #更换锁中心模式角速度阈值，弧度制
+    switch_trackmode_threshold: 1.0
+    #跟随圆心转跟随装甲板的目标旋转速度最大值，弧度制
+    aim_center_palstance_threshold: 5.5
+    #更新装甲板切换的角度阈值，角度制
+    switch_threshold: 8
+    #强制允许发射的目标旋转速度最大值，弧度制
+    force_aim_palstance_threshold: 0.8
+    #击打前哨站时判断可发弹的最大位置差值忍耐值,m
+    aim_position_tolerance: 0.08
+    #自动击发时目标装甲板绝对偏角最大值，角度制
+    aim_angle_tolerance: 35
+    #前哨模式自动击发时目标装甲板绝对偏角最大值，角度制
+    outpost_aim_angle_tolerance: 40
+    #自动击发位姿偏差最大值，弧度制
+    aim_pose_tolerance: 0.08
+    #跟随圆心自动击发目标偏角判断，角度制
+    aim_center_angle_tolerance: 3.0
+    #自动击打时允许装甲板的速度变化最大值

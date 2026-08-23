@@ -1,0 +1,227 @@
+/**:
+  ros__parameters:
+    program_mode: 1  # 0：哨兵模式，1：步兵模式，2：英雄模式
+
+/rm_serial_driver:
+  ros__parameters:
+    timestamp_offset: 0.0043
+    device_name: /dev/ttyACM0
+    baud_rate: 1000000 #推熊 460800
+    check_frequency: 0.5
+
+/armor_detector:
+  ros__parameters:
+    use_sensor_data_qos: true
+    camera_info_url: package://rm_vision_bringup/config/camera_info.yaml
+    camera_name: narrow_stereo
+    exposure_time: 2000 #网络：2000 传统：1500
+    binary_thres: 80
+    gain: 12 #网络：10  传统：15
+    gamma: 1.0
+    flip_x: false         #老腿false  相机反转参数，有些车上的相机倒置，图像需要反转
+    flip_y: false         #老腿false
+
+    debug: true
+    use_ba: true          # 是否使用BA优化yaw角度  
+    use_net: false        # 是否使用网络识别
+    resize_img: true      # 是否缩放图像，用于可视化
+    u_axis_offset: 0.0
+    v_axis_offset: 0.0
+
+    default_detect_color: 1  # 默认识别颜色: 0=蓝方, 1=红方
+
+    #video
+    slow_play: false              # 启用慢速播放
+    slow_play_scale: 0.01         # 3倍慢速（原速度的1/3）
+    time_period: 100             # 基础间隔20ms
+    is_original_video_speed: true  # true: 按视频原生FPS原速播放 false: 按time_period间隔
+    use_local_video: true
+    video_path: open_source/outpost_home.avi
+    auto_record: true  # true: 自动录制 false: 手动录制
+    enable_initial_img_recorder: false
+    enable_result_img_recorder: false
+    # 灯条筛选参数
+    light.min_ratio: 0.05  # 灯条宽长比最小值
+    light.max_ratio: 0.5   # 灯条宽长比最大值
+    light.max_angle: 45.0  # 灯条最大倾斜角度
+    # 装甲板匹配参数
+    toltal_tradition:
+      min_light_ratio: 0.7               # 灯条长度比（短边/长边）最小值
+      min_ratio_area: 0.2               # 灯条最小外接矩形面积的比值，小比大
+      max_angle_diff: 14.0               # 两个灯条的角度差最大绝对值
+      max_light_center_offset: 1.0       # 两个灯条中心最大偏移量
+      max_angle: 40.0  
+      ignore_classes: ["negative"]                   # 灯条中心连线与水平线的最大夹角
+    classifier_threshold: 0.7
+    # 神经网络参数
+    use_tradition_correct: true # 是否使用传统修正网络
+    net:
+      #纯网络
+      min_light_ratio: 0.75
+      max_angle: 60.0
+      max_angle_diff: 15.0
+      max_light_center_offset: 0.5
+      #传统修正网络
+      traditional_max_light_center_offset: 0.5
+      traditional_min_width_length_radio: 1.4 # 装甲板宽长比
+
+      onnx_name: aims0717.trt
+      nms_threshold: 0.4
+      confidence_threshold: 0.75    
+
+
+/armor_tracker:
+  ros__parameters:
+    target_frame: odom_aim
+    max_armor_distance: 10.0
+    debug: true
+  
+    ######## 前哨站观测模型 #########
+    OutpostModel:
+      # @brief 旋转角度过程噪声
+      # @param +: 调大该值，加快角度跟踪，但加剧角度估计抖动
+      q_theta: 1.0
+      # @brief 旋转速度过程噪声
+      # @param +: 调大该值，加快角度跟踪，但加剧角度估计抖动
+      q_omega: 5.0
+      # @brief 平移过程噪声
+      # @param +: 调大该值，加快平移跟踪，但加剧抖动
+      q_xy: 0.01
+      # @brief 高度过程噪声
+      # @param -: 调小该值，减小z轴抖动（建议调小一点，z轴方向抖得离谱）
+      q_z: 0.001
+      # @brief 旋转过程噪声
+      # @param +: 调大该值，加快角度跟踪，但加剧角度估计抖动
+      q_orient_yaw: 10.0
+      # @brief 高度差噪声
+      # @param -: 调小该值，加快z轴跟踪
+      q_dz: 0.001
+
+      # @brief 观测 yaw 先验方差
+      # @param -: 调小该值，加快 yaw 追踪，但加剧抖动（左右平移调）
+      r_yaw: 0.01
+      # @brief 观测 pitch 先验方差
+      # @param -: 调小该值，加快 pitch 追踪，但加剧抖动（前后平移调）
+      r_picth: 0.003
+      # @brief ekf 在 1m 处采纳的观测 distance 先验方差，与距离的平方成正比
+      # @param -: 调小该值，加快抬头补偿追踪，但加剧抖动
+      r_distance: 0.0125
+      # @brief 旋转观测噪声
+      # @param -: 调小该值，加快角度追踪，但加剧角度估计抖动
+      r_orient_yaw: 0.08
+      # @brief 前哨站dz阈值
+      # @param -: 单位为cm , 不应太小，max>min,范围（0,10）
+      min_dz_thres: 3.
+      max_dz_thres: 7.9
+      # @brief 跟踪器丢失时间阈值
+      # @param +：调大该值，允许目标丢失时间增长
+      lost_time_thres: 3.
+      # @brief 单个装甲板前后帧旋转角度阈值,装甲板模型重置阈值
+      # @param -：弧度制
+      yaw_diff_thres: 0.8
+      # @brief 单个装甲板前后帧位置阈值
+      position_diff_thres: 0.8
+      # @brief 两个装甲板距离最大值
+      max_match_distance: 1.0
+      # @brief 进入跟踪状态阈值
+      # @param -：调小该值，更快进入跟踪状态，最小为1
+      tracking_thres: 2
+      # @brief 是否使用ekf拟合的转速
+      # @param ：设为false则拟合官方默认转速
+      is_fit_v_yaw: false
+
+/rm_angle_solver:
+  ros__parameters:
+    debug: true
+    #x,y,z坐标偏移量(世界至枪管),单位m
+    x_offset: 0.
+    y_offset: 0.
+    z_offset: 0.
+    #yaw,pitch角度偏移量,单位度
+    yaw_offset: -0.3
+    pitch_offset: -0.5 
+    #常量，和弹丸有关
+    #自瞄发送指令到电控收到的延时
+    send_to_fire: 0.085 #0.055
+    # 是否跟随装甲板中心
+    track_center : true
+    #切换锁中心小陀螺角速度阈值，弧度制
+    switch_track_center_palstance_threshold: 15.0
+    hero_switch_track_center_threshold: 3.0
+    #更新装甲板切换的角度阈值，角度制
+    switch_threshold: 7.5
+    #装甲板锁定阈值，弧度制
+    lock_vyaw_threshold: 2.
+    #锁板保留阈值，弧度制；越大越不容易在两块板之间来回切换
+    lock_threshold: 0.4
+    #强制允许发射的目标旋转速度最大值，弧度制
+    force_aim_palstance_threshold: 0.8
+    #是否使用加速度限制开火(暂时只允许哨兵使用)
+    use_accelerator:  false
+    #加速度限制阈值，弧度制
+    accelerator_threds: 1.55
+    #以下两速度未启用
+    #小陀螺模型激活角速度阈值,弧度制
+    active_enemy_thres: 1.5
+    #小陀螺模型失活角速度阈值,弧度制
+    inactive_enemy_thres: 0.5
+    #云台击发最大跟踪容忍误差系数（因为是用当前云台位姿去限制未来云台位姿，
+    # 所以这个值要设大一点，防止离远了超前预测打不到）
+    max_tracking_error: 4.0
+    #云台击发装甲板丢失最大容忍时间，秒制
+    lost_time_thres: 0.2
+    #自动击发时目标装甲板绝对偏角最大值，角度制
+    aim_angle_tolerance: 20.
+    #前哨模式自动击发时目标装甲板绝对偏角最大值，角度制
+    outpost_aim_angle_tolerance: 40.
+    #锁中心的装甲板旋转角度阈值，角度制
+    aim_center_angle_tolerance: 6.
+    #射击弹频率阈值，高于该阈值使用云台回转火控
+    shoot_frequency_thres: 20.0
+    #锁中心只打下板角速度阈值(rad/s)
+    shoot_locked_armor_threshold: 2.
+    #锁中心只打下板距离阈值(m)
+    shoot_locked_armor_distance_threshold: 5.0
+    ##用一条直线 ax + b 描述 yaw 电机转动时间和阶跃转动角的关系,规定这里用角度制和秒制
+    A: 0.011
+    B: 0.005
+    #大弹丸类型：0白弹，1水晶弹（只有英雄模式使用）
+    big_bullet_type: 0
+    #英雄的前哨站是否只打一块？，欣姐这个第一个单词是想拼outpost吗（）
+    output_attack_only: true
+
+
+/armor_simulation:
+  ros__parameters:
+    # 基础参数
+    mode: "outpost" # standard | outpost
+    publish_rate: 165
+    using_noise: false
+    # 运动限制
+    linear_limit: 10.0
+    angle_limit: -1.0
+    linear_speed_limit: 1.2
+    angle_speed_limit: 6.0
+    # 加速度
+    linear_acceleration: 0.
+    
+    angular_acceleration: 0. # π/8
+    
+    # 初始状态
+    initial_state:
+      x: 4.5       #参数设置注意不要让重投影点超出图像边界
+      y: 0.0
+      yaw: 0.85
+      x_velocity: 0.
+      y_velocity: 0.
+      yaw_velocity: -2.513  #前哨站0.8pirad/s---2.513
+      x_acceleration: 0.
+      y_acceleration: 0.
+      yaw_acceleration: 0.
+    
+    # 几何参数
+    geometry:
+      z1: 2.0       #0.07
+      z2: 0.05
+      r1: 0.28  
+      r2: 0.38

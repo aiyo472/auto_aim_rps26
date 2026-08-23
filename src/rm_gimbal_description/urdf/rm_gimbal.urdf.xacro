@@ -1,0 +1,115 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 先绕 x 轴旋转（横滚 /roll），
+      再绕 y 轴旋转（俯仰 /pitch），
+      最后绕 z 轴旋转（偏航 /yaw）。
+    所有角度单位均为弧度。 -->
+
+<robot name="rm_gimbal"
+  xmlns:xacro="http://ros.org/wiki/xacro">
+
+  <xacro:arg name="xyz" default="0.08 0 0.07" />
+  <xacro:arg name="rpy" default="0 0 0" />
+
+  <xacro:arg name="big_gimbal_left_back_xyz" default="-0.09 -0.05 0.2" />
+  <xacro:arg name="big_gimbal_back_xyz" default="-0.1 0 0.2" />
+  <xacro:arg name="big_gimbal_right_back_xyz" default="-0.09 0.05 0.2" />
+
+  <xacro:arg name="big_gimbal_left_back_rpy" default="0 0 ${-3*pi/4}" />
+  <xacro:arg name="big_gimbal_back_rpy" default="0 0 ${2*pi}" />
+  <xacro:arg name="big_gimbal_right_back_rpy" default="0 0 ${3*pi/4}" />
+
+
+  <link name="odom_aim" />
+
+  <link name="gimbal_link" />
+
+  <joint name="gimbal_joint" type="fixed">
+    <origin xyz="0 0 0" rpy="0 0 0" />
+    <parent link="odom_aim" />
+    <child link="gimbal_link" />
+  </joint>
+
+  <link name="camera_link" />
+
+  <joint name="camera_joint" type="fixed">
+    <origin xyz="$(arg xyz)" rpy="$(arg rpy)" />
+    <parent link="gimbal_link" />
+    <child link="camera_link" />
+    <axis xyz="0 0 0" />
+  </joint>
+
+  <link name="camera_optical_frame" />
+
+  <joint name="camera_optical_joint" type="fixed">
+    <origin xyz="0 0 0" rpy="${-pi/2} 0 ${-pi/2}" />
+    <parent link="camera_link" />
+    <child link="camera_optical_frame" />
+  </joint>
+
+
+
+<!-- odom_aim-》大云台 -->
+  <link name="big_gimbal_link" />
+
+  <joint name="big_gimbal_joint" type="fixed">
+    <origin xyz="0 0 0" rpy="0 0 0" />
+    <parent link="odom_aim" />
+    <child link="big_gimbal_link" />
+  </joint>
+
+
+<!-- 大云台-》左 -->
+  <link name="back_camera_left_link" />
+
+  <joint name="back_camera_left_joint" type="fixed">
+    <origin xyz="$(arg big_gimbal_left_back_xyz)" rpy="$(arg big_gimbal_left_back_rpy)" />
+    <parent link="big_gimbal_link" />
+    <child link="back_camera_left_link" />
+  </joint>
+
+  <link name="back_left_camera_optical_frame" />
+
+  <joint name="back_left_camera_optical_joint" type="fixed">
+    <origin xyz="0 0 0" rpy="${-pi/2} 0 ${-pi/2}" />
+    <parent link="back_camera_left_link" />
+    <child link="back_left_camera_optical_frame" />
+  </joint>
+
+
+<!-- 大云台-》后 -->
+  <link name="back_camera_link" />
+
+  <joint name="back_camera_back_joint" type="fixed">
+    <origin xyz="$(arg big_gimbal_back_xyz)" rpy="$(arg big_gimbal_back_rpy)" />
+    <parent link="big_gimbal_link" />
+    <child link="back_camera_link" />
+  </joint>
+
+  <link name="back_camera_optical_frame" />
+
+  <joint name="back_camera_optical_joint" type="fixed">
+    <origin xyz="0 0 0" rpy="${-pi/2} 0 ${-pi/2}" />
+    <parent link="back_camera_link" />
+    <child link="back_camera_optical_frame" />
+  </joint>
+
+
+<!-- 大云台-》右 -->
+  <link name="back_camera_right_link" />
+
+  <joint name="back_camera_right_joint" type="fixed">
+    <origin xyz="$(arg big_gimbal_right_back_xyz)" rpy="$(arg big_gimbal_right_back_rpy)" />
+    <parent link="big_gimbal_link" />
+    <child link="back_camera_right_link" />
+  </joint>
+
+  <link name="back_right_camera_optical_frame" />
+
+  <joint name="back_right_camera_optical_joint" type="fixed">
+    <origin xyz="0 0 0" rpy="${-pi/2} 0 ${-pi/2}" />
+    <parent link="back_camera_right_link" />
+    <child link="back_right_camera_optical_frame" />
+  </joint>
+
+
+</robot>

@@ -1,0 +1,13 @@
+geometry_msgs/Point position
+geometry_msgs/Vector3 velocity
+float64 a_x
+float64 a_y
+float64 orient_yaw
+float64 v_yaw
+float64 radius_1
+float64 radius_2
+float64 dz
+float64 dz2
+float64 xy_norm
+float64 v_xy_norm
+bool tracking
