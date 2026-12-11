@@ -181,3 +181,7 @@ auto_aim_rps26/
 \[5] SnocrashWang(西北工业大学WMJ战队). WMJAimer\[CP/OL]. GitHub, (2023)\[2026-08-12]. <https://github.com/SnocrashWang/WMJAimer>.
 
 \[6] julyfun(上海交通大学RoboMaster战队). rm.cv.fans\[CP/OL]. GitHub, (2024)\[2026-08-12]. <https://github.com/julyfun/rm.cv.fans>.
+
+##通讯
+
+qq:2529137384
